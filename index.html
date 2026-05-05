@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cape Crumbs Bakery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,700;1,800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --cream:    #f5ecd9;
+    --creamSoft:#faf3e2;
+    --paper:    #efe1c4;
+    --ink:      #2a1a0d;
+    --inkSoft:  #4a3422;
+    --brown:    #7a4a23;
+    --brownDeep:#5a3416;
+    --amber:    #c8852a;
+    --rust:     #a35828;
+    --muted:    #8a7558;
+    --line:     #d9c7a3;
+    --display: 'Playfair Display', Georgia, serif;
+    --body:    'Lora', Georgia, serif;
+    --label:   'Inter', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html { scroll-behavior: smooth; }
+  ::selection { background: var(--amber); color: var(--ink); }
+  a { color: inherit; }
+  h1, h2, h3 { margin: 0; }
+  button { font: inherit; }
+
+  /* Layout: sidebar + main on desktop, stacked on mobile */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+  }
+  .main-wrap { min-width: 0; }
+  .topbar-wrap { display: none; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 44px 32px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    min-height: 700px;
+  }
+  .sidebar-logo { margin-bottom: 28px; }
+  .sidebar-title {
+    font-family: var(--display);
+    font-size: 36px;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 0.95;
+    margin-bottom: 8px;
+  }
+  .sidebar-est {
+    font-family: var(--label);
+    font-size: 10px;
+    letter-spacing: 3px;
+    opacity: 0.55;
+  }
+  .sidebar-nav {
+    margin-top: 56px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar-nav a {
+    text-decoration: none;
+    color: rgba(245, 236, 217, 0.55);
+    font-family: var(--body);
+    font-size: 16px;
+    padding: 10px 0;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid rgba(245, 236, 217, 0.08);
+    transition: color 0.2s;
+  }
+  .sidebar-nav a:hover { color: var(--cream); }
+  .sidebar-nav a .num {
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: rgba(245, 236, 217, 0.4);
+    width: 18px;
+  }
+  .sidebar-nav a.active { color: var(--cream); }
+  .sidebar-nav a.active .num { color: var(--amber); }
+  .sidebar-nav a.active .label { font-style: italic; }
+  .sidebar-nav a.active .arrow {
+    margin-left: auto;
+    color: var(--amber);
+  }
+  .sidebar-nav a .arrow { display: none; }
+  .sidebar-nav a.active .arrow { display: inline; }
+
+  .sidebar-fresh-label {
+    font-family: var(--label);
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+  .sidebar-fresh-text {
+    font-family: var(--body);
+    font-size: 13px;
+    line-height: 1.55;
+    opacity: 0.78;
+  }
+  .sidebar-contact {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(245, 236, 217, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: rgba(245, 236, 217, 0.55);
+  }
+
+  /* Mobile topbar */
+  .topbar {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 12px; }
+  .topbar-name {
+    font-family: var(--display);
+    font-size: 18px;
+    font-style: italic;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .topbar-est {
+    font-family: var(--label);
+    font-size: 9px;
+    letter-spacing: 2px;
+    opacity: 0.55;
+  }
+  .topbar-toggle {
+    background: transparent;
+    border: 1px solid var(--cream);
+    color: var(--cream);
+    padding: 8px 14px;
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+  }
+  .topbar-menu {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 20px 24px 32px;
+    position: sticky;
+    top: 64px;
+    z-index: 49;
+    display: none;
+  }
+  .topbar-menu.open { display: block; }
+  .topbar-menu a {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(245, 236, 217, 0.12);
+    color: var(--cream);
+    text-decoration: none;
+    font-family: var(--body);
+    font-size: 18px;
+  }
+  .topbar-menu a .num {
+    font-family: var(--label);
+    font-size: 11px;
+    color: var(--amber);
+    letter-spacing: 1px;
+  }
+
+  /* Eyebrows + ornament */
+  .eyebrow {
+    font-family: var(--label);
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow .num {
+    color: var(--amber);
+    font-variant-numeric: tabular-nums;
+  }
+  .eyebrow.brown { color: var(--brown); }
+  .eyebrow.amber { color: var(--amber); }
+
+  /* Sections */
+  section {
+    border-bottom: 1px solid var(--line);
+    padding: clamp(40px, 5vw, 72px) clamp(24px, 5vw, 64px);
+    position: relative;
+  }
+  #section-02 { background: var(--creamSoft); padding: clamp(48px, 6vw, 80px) clamp(24px, 5vw, 64px); }
+  #section-03 { padding: clamp(48px, 6vw, 80px) clamp(24px, 5vw, 64px); }
+  #section-04 {
+    padding: clamp(48px, 6vw, 80px) clamp(24px, 5vw, 64px);
+    background: var(--ink);
+    color: var(--cream);
+    border-bottom: none;
+  }
+
+  /* Hero */
+  .hero-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 36px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .hero-headline {
+    font-family: var(--display);
+    font-size: clamp(54px, 9vw, 124px);
+    line-height: 0.92;
+    font-weight: 700;
+    margin: 0 0 24px;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .hero-headline em { color: var(--brown); }
+  .ornament { display: block; margin-bottom: 44px; }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 32px;
+  }
+  .hero-image {
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .hero-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 0;
+  }
+  .hero-text p {
+    font-family: var(--body);
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--inkSoft);
+    margin: 16px 0 0;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 24px;
+    font-family: var(--label);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-decoration: none;
+    text-transform: uppercase;
+    border: 1px solid var(--ink);
+    transition: opacity 0.2s;
+  }
+  .btn:hover { opacity: 0.85; }
+  .btn-dark { background: var(--ink); color: var(--cream); }
+  .btn-dark .arrow { color: var(--amber); }
+  .btn-outline { background: transparent; color: var(--ink); }
+
+  .hero-strip {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .stat-num {
+    font-family: var(--display);
+    font-size: 44px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--brown);
+    line-height: 1;
+  }
+  .stat-num .suffix {
+    font-size: 22px;
+    color: var(--amber);
+    font-style: normal;
+  }
+  .stat-label {
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  /* Menu */
+  .menu-header {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+  .menu-headline {
+    font-family: var(--display);
+    font-size: clamp(40px, 6vw, 76px);
+    font-weight: 700;
+    line-height: 0.95;
+    margin: 16px 0 0;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .menu-headline em { color: var(--brown); }
+  .menu-aside {
+    font-family: var(--body);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: right;
+    font-style: italic;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px 64px;
+  }
+  .menu-cat-head {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+    margin-bottom: 16px;
+  }
+  .menu-cat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .menu-cat-name {
+    font-family: var(--display);
+    font-size: 32px;
+    font-weight: 700;
+    font-style: italic;
+    margin: 0;
+    color: var(--ink);
+  }
+  .menu-cat-count {
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+  }
+  .menu-cat-sub {
+    font-family: var(--body);
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 4px;
+  }
+  .menu-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .menu-item-name {
+    font-family: var(--body);
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 2px;
+    font-weight: 500;
+  }
+  .menu-item-desc {
+    font-family: var(--body);
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    line-height: 1.45;
+  }
+  .menu-item-price {
+    font-family: var(--label);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brown);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .menu-footnote {
+    margin-top: 56px;
+    padding: 24px 32px;
+    background: var(--paper);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: center;
+  }
+  .menu-footnote-text {
+    font-family: var(--body);
+    font-size: 15px;
+    color: var(--inkSoft);
+    font-style: italic;
+    line-height: 1.5;
+  }
+  .menu-footnote-text strong {
+    font-style: normal;
+    color: var(--ink);
+  }
+
+  /* Story */
+  .story-headline {
+    font-family: var(--display);
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 700;
+    line-height: 1;
+    margin: 20px 0 36px;
+    color: var(--ink);
+    max-width: 800px;
+    letter-spacing: -0.02em;
+  }
+  .story-headline em { color: var(--brown); }
+  .story-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 32px;
+  }
+  .story-grid p {
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--inkSoft);
+    margin-top: 12px;
+  }
+  .story-grid p + p { margin-top: 14px; }
+  .story-img {
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--line);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .pull-quote {
+    background: var(--paper);
+    padding: 24px 24px 22px;
+    border-top: 3px solid var(--brown);
+  }
+  .pull-quote-text {
+    font-family: var(--display);
+    font-size: 22px;
+    line-height: 1.3;
+    font-style: italic;
+    color: var(--ink);
+  }
+  .pull-quote-attr {
+    font-family: var(--label);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 14px;
+    text-transform: uppercase;
+  }
+
+  .signature {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .signature-name {
+    font-family: var(--display);
+    font-size: 28px;
+    font-style: italic;
+    font-weight: 700;
+    color: var(--brown);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .signature-role {
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* Visit */
+  .visit-headline {
+    font-family: var(--display);
+    font-size: clamp(40px, 6vw, 76px);
+    font-weight: 700;
+    line-height: 0.95;
+    margin: 20px 0 48px;
+    letter-spacing: -0.02em;
+  }
+  .visit-headline em { color: var(--amber); }
+  .visit-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+  .visit-details {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .visit-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 24px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid rgba(245, 236, 217, 0.15);
+    align-items: baseline;
+  }
+  .visit-label {
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 2.5px;
+    color: var(--amber);
+    text-transform: uppercase;
+  }
+  .visit-value {
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--cream);
+  }
+  .visit-value.accent {
+    font-size: 24px;
+    font-weight: 600;
+  }
+  .visit-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .btn-amber {
+    background: var(--amber);
+    color: var(--ink);
+    border: 1px solid var(--amber);
+    font-weight: 600;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    border: 1px solid var(--cream);
+  }
+  .visit-map {
+    aspect-ratio: 1 / 1;
+    background: var(--creamSoft);
+    color: var(--ink);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .visit-map svg { display: block; }
+
+  .visit-footer {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(245, 236, 217, 0.15);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--label);
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(245, 236, 217, 0.55);
+    text-transform: uppercase;
+  }
+
+  /* Hero scene (CSS illustration) */
+  .hero-scene {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    background: linear-gradient(160deg, var(--paper) 0%, #e8d4a8 100%);
+    overflow: hidden;
+  }
+  .hero-scene .noise-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0.15;
+  }
+  .hero-scene .sun {
+    position: absolute;
+    top: -40%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150%;
+    height: 120%;
+    background: radial-gradient(circle at center, rgba(255, 225, 160, 0.55) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .hero-scene .loaf {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -45%);
+  }
+  .hero-scene .croissant {
+    position: absolute;
+    right: 5%;
+    bottom: 8%;
+    transform: rotate(-8deg);
+  }
+  .hero-scene .wheat-l {
+    position: absolute;
+    left: 3%;
+    bottom: 5%;
+    transform: rotate(-15deg);
+    opacity: 0.45;
+  }
+  .hero-scene .wheat-r {
+    position: absolute;
+    right: 8%;
+    top: 5%;
+    transform: rotate(20deg);
+    opacity: 0.35;
+  }
+  .hero-scene .dust {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 248, 230, 0.7);
+  }
+
+  /* Tablet */
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 240px 1fr; }
+  }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar-wrap { display: none; }
+    .topbar-wrap { display: block; }
+  }
+
+  @media (max-width: 800px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-strip { grid-template-columns: repeat(2, 1fr); }
+    .menu-header { grid-template-columns: 1fr; }
+    .menu-aside { text-align: left; }
+    .menu-grid { grid-template-columns: 1fr; gap: 32px; }
+    .menu-footnote { grid-template-columns: 1fr; text-align: left; }
+    .story-grid { grid-template-columns: 1fr; }
+    .visit-grid { grid-template-columns: 1fr; }
+    .visit-row { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar-wrap">
+    <div class="sidebar">
+      <div>
+        <div class="sidebar-logo">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="30" fill="none" stroke="#f5ecd9" stroke-width="1.5" />
+            <circle cx="32" cy="32" r="24" fill="none" stroke="#c8852a" stroke-width="0.5" />
+            <text x="32" y="30" text-anchor="middle" fill="#f5ecd9" font-family="Playfair Display, serif" font-size="14" font-style="italic" font-weight="700">CC</text>
+            <text x="32" y="44" text-anchor="middle" fill="#c8852a" font-family="Inter, sans-serif" font-size="6" letter-spacing="2">BAKERY</text>
+          </svg>
+        </div>
+        <div class="sidebar-title">Cape<br/>Crumbs</div>
+        <div class="sidebar-est">BAKERY · EST. 2014</div>
+
+        <nav class="sidebar-nav">
+          <a href="#section-01" class="active">
+            <span class="num">01</span>
+            <span class="label">The bakery</span>
+            <span class="arrow">→</span>
+          </a>
+          <a href="#section-02">
+            <span class="num">02</span>
+            <span class="label">The menu</span>
+            <span class="arrow">→</span>
+          </a>
+          <a href="#section-03">
+            <span class="num">03</span>
+            <span class="label">Our story</span>
+            <span class="arrow">→</span>
+          </a>
+          <a href="#section-04">
+            <span class="num">04</span>
+            <span class="label">Visit us</span>
+            <span class="arrow">→</span>
+          </a>
+        </nav>
+      </div>
+
+      <div>
+        <div class="sidebar-fresh-label">FRESH TODAY</div>
+        <div class="sidebar-fresh-text">Sourdough · cardamom buns · milk tart · seeded rye · koeksisters</div>
+        <div class="sidebar-contact">
+          <span>+27 21 447 8821</span>
+          <span>@CAPECRUMBS</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile topbar -->
+  <div class="topbar-wrap">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <svg width="36" height="36" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="30" fill="none" stroke="#f5ecd9" stroke-width="2" />
+          <text x="32" y="36" text-anchor="middle" fill="#f5ecd9" font-family="Playfair Display, serif" font-size="18" font-style="italic" font-weight="700">CC</text>
+        </svg>
+        <div>
+          <div class="topbar-name">Cape Crumbs</div>
+          <div class="topbar-est">BAKERY · EST. 2014</div>
+        </div>
+      </div>
+      <button class="topbar-toggle" id="topbar-toggle">MENU</button>
+    </div>
+    <div class="topbar-menu" id="topbar-menu">
+      <a href="#section-01"><span class="num">01</span><span>The bakery</span></a>
+      <a href="#section-02"><span class="num">02</span><span>The menu</span></a>
+      <a href="#section-03"><span class="num">03</span><span>Our story</span></a>
+      <a href="#section-04"><span class="num">04</span><span>Visit us</span></a>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <main class="main-wrap">
+
+    <!-- 01 HERO -->
+    <section id="section-01">
+      <div class="hero-meta">
+        <div class="eyebrow"><span>Issue Nº 47 · Tuesday morning</span></div>
+        <div class="eyebrow"><span>Woodstock, Cape Town</span></div>
+      </div>
+
+      <h1 class="hero-headline">
+        A neighbourhood<br/>
+        bakery, <em>flour-first.</em>
+      </h1>
+
+      <svg class="ornament" width="60" height="14" viewBox="0 0 60 14">
+        <path d="M 2 7 L 22 7 M 38 7 L 58 7 M 30 7 m -3 0 a 3 3 0 1 0 6 0 a 3 3 0 1 0 -6 0"
+              stroke="#7a4a23" stroke-width="1" fill="none" stroke-linecap="round" />
+        <circle cx="30" cy="7" r="1.5" fill="#7a4a23" />
+      </svg>
+
+      <div class="hero-grid">
+        <div class="hero-image">
+          <div class="hero-scene">
+            <svg class="noise-layer" width="100%" height="100%">
+              <filter id="hero-noise">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" />
+                <feColorMatrix values="0 0 0 0 0.4  0 0 0 0 0.25  0 0 0 0 0.1  0 0 0 0.6 0" />
+              </filter>
+              <rect width="100%" height="100%" filter="url(#hero-noise)" />
+            </svg>
+            <div class="sun"></div>
+
+            <!-- Loaf -->
+            <div class="loaf">
+              <svg viewBox="0 0 200 200" width="420" height="420">
+                <defs>
+                  <radialGradient id="loaf-crust" cx="50%" cy="45%" r="55%">
+                    <stop offset="0%" stop-color="#e6b06b" />
+                    <stop offset="60%" stop-color="#b67032" />
+                    <stop offset="100%" stop-color="#6a3a14" />
+                  </radialGradient>
+                  <linearGradient id="loaf-shadow" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="rgba(0,0,0,0)" />
+                    <stop offset="100%" stop-color="rgba(0,0,0,0.2)" />
+                  </linearGradient>
+                </defs>
+                <ellipse cx="100" cy="170" rx="80" ry="8" fill="rgba(60,30,10,0.15)" />
+                <ellipse cx="100" cy="105" rx="78" ry="55" fill="url(#loaf-crust)" />
+                <ellipse cx="100" cy="105" rx="78" ry="55" fill="url(#loaf-shadow)" />
+                <path d="M 50 95 Q 75 80, 100 95 T 150 95" stroke="#3d1f08" stroke-width="2" fill="none" opacity="0.6" />
+                <path d="M 60 110 Q 80 100, 100 110 T 140 110" stroke="#3d1f08" stroke-width="1.5" fill="none" opacity="0.5" />
+                <circle cx="65" cy="80" r="1.5" fill="rgba(255,250,235,0.6)" />
+                <circle cx="120" cy="75" r="1" fill="rgba(255,250,235,0.6)" />
+                <circle cx="145" cy="100" r="1.2" fill="rgba(255,250,235,0.6)" />
+                <circle cx="80" cy="125" r="0.8" fill="rgba(255,250,235,0.5)" />
+                <ellipse cx="80" cy="80" rx="25" ry="10" fill="rgba(255,220,160,0.3)" />
+              </svg>
+            </div>
+
+            <!-- Croissant -->
+            <div class="croissant">
+              <svg viewBox="0 0 200 200" width="180" height="180">
+                <defs>
+                  <linearGradient id="croi-grad" x1="0" x2="1">
+                    <stop offset="0%" stop-color="#8a4a18" />
+                    <stop offset="50%" stop-color="#d49856" />
+                    <stop offset="100%" stop-color="#7a3e10" />
+                  </linearGradient>
+                </defs>
+                <ellipse cx="100" cy="160" rx="70" ry="6" fill="rgba(60,30,10,0.15)" />
+                <path d="M 30 130 Q 30 80, 80 70 Q 130 60, 170 90 Q 175 100, 165 110 Q 130 100, 100 110 Q 75 120, 60 140 Q 45 145, 30 130 Z"
+                      fill="url(#croi-grad)" />
+                <path d="M 50 110 Q 70 95, 100 95" stroke="#4a2208" stroke-width="1.5" fill="none" opacity="0.6" />
+                <path d="M 60 120 Q 90 105, 130 105" stroke="#4a2208" stroke-width="1.5" fill="none" opacity="0.5" />
+                <path d="M 75 130 Q 110 115, 150 110" stroke="#4a2208" stroke-width="1.2" fill="none" opacity="0.4" />
+                <ellipse cx="80" cy="85" rx="18" ry="4" fill="rgba(255,220,160,0.3)" />
+              </svg>
+            </div>
+
+            <!-- Wheat sprigs -->
+            <div class="wheat-l">
+              <svg viewBox="0 0 100 200" width="50" height="100">
+                <line x1="50" y1="10" x2="50" y2="180" stroke="#5a3416" stroke-width="2" />
+                <ellipse cx="40" cy="30" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 30)" />
+                <ellipse cx="60" cy="35" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 35)" />
+                <ellipse cx="40" cy="55" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 55)" />
+                <ellipse cx="60" cy="60" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 60)" />
+                <ellipse cx="40" cy="80" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 80)" />
+                <ellipse cx="60" cy="85" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 85)" />
+                <ellipse cx="40" cy="105" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 105)" />
+                <ellipse cx="60" cy="110" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 110)" />
+                <ellipse cx="40" cy="130" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 130)" />
+                <ellipse cx="60" cy="135" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 135)" />
+                <ellipse cx="50" cy="15" rx="3" ry="8" fill="#5a3416" />
+              </svg>
+            </div>
+            <div class="wheat-r">
+              <svg viewBox="0 0 100 200" width="40" height="80">
+                <line x1="50" y1="10" x2="50" y2="180" stroke="#5a3416" stroke-width="2" />
+                <ellipse cx="40" cy="30" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 30)" />
+                <ellipse cx="60" cy="35" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 35)" />
+                <ellipse cx="40" cy="55" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 55)" />
+                <ellipse cx="60" cy="60" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 60)" />
+                <ellipse cx="40" cy="80" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 80)" />
+                <ellipse cx="60" cy="85" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 85)" />
+                <ellipse cx="40" cy="105" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 105)" />
+                <ellipse cx="60" cy="110" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 110)" />
+                <ellipse cx="40" cy="130" rx="4" ry="9" fill="#5a3416" transform="rotate(-25 40 130)" />
+                <ellipse cx="60" cy="135" rx="4" ry="9" fill="#5a3416" transform="rotate(25 60 135)" />
+                <ellipse cx="50" cy="15" rx="3" ry="8" fill="#5a3416" />
+              </svg>
+            </div>
+
+            <div class="dust" style="left:20%;top:30%"></div>
+            <div class="dust" style="left:75%;top:25%"></div>
+            <div class="dust" style="left:88%;top:50%"></div>
+            <div class="dust" style="left:15%;top:70%"></div>
+            <div class="dust" style="left:40%;top:15%"></div>
+            <div class="dust" style="left:65%;top:85%"></div>
+          </div>
+        </div>
+
+        <div class="hero-text">
+          <div>
+            <div class="eyebrow brown"><span>The pitch</span></div>
+            <p>We open the doors at six-thirty, when the croissants are still cooling and the sourdough is fresh from the deck oven. It's a small place — a corner, really — but on a Saturday morning you'll meet half of Woodstock here.</p>
+            <p>No frills. Real flour, slow time, salted butter, and a rusk for the road.</p>
+          </div>
+          <div class="hero-actions">
+            <a href="#section-02" class="btn btn-dark">See the menu <span class="arrow">→</span></a>
+            <a href="#section-04" class="btn btn-outline">Visit the shop</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-strip">
+        <div>
+          <div class="stat-num">10<span class="suffix">yrs</span></div>
+          <div class="stat-label">Baking daily</div>
+        </div>
+        <div>
+          <div class="stat-num">4<span class="suffix">am</span></div>
+          <div class="stat-label">Ovens on</div>
+        </div>
+        <div>
+          <div class="stat-num">48<span class="suffix">hr</span></div>
+          <div class="stat-label">Cold ferment</div>
+        </div>
+        <div>
+          <div class="stat-num">1<span class="suffix"></span></div>
+          <div class="stat-label">Ouma's recipe</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 MENU -->
+    <section id="section-02">
+      <div class="menu-header">
+        <div>
+          <div class="eyebrow"><span class="num">02</span><span>The menu</span></div>
+          <h2 class="menu-headline">What's <em>baking</em> today.</h2>
+        </div>
+        <div class="menu-aside">
+          All prices in ZAR. The board rotates with the season —<br/>
+          ask in the shop for the day's specials.
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <!-- Breads -->
+        <div>
+          <div class="menu-cat-head">
+            <div class="menu-cat-row">
+              <h3 class="menu-cat-name">Breads</h3>
+              <span class="menu-cat-count">01 / 04</span>
+            </div>
+            <div class="menu-cat-sub">Baked fresh from 6am</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Sourdough loaf</div>
+              <div class="menu-item-desc">48-hour cold ferment, country-style</div>
+            </div>
+            <div class="menu-item-price">R 65</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Seed &amp; honey rye</div>
+              <div class="menu-item-desc">Sunflower, sesame, Cape fynbos honey</div>
+            </div>
+            <div class="menu-item-price">R 72</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Farmhouse white</div>
+              <div class="menu-item-desc">The everyday loaf, soft crumb</div>
+            </div>
+            <div class="menu-item-price">R 48</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Roosterkoek (4-pack)</div>
+              <div class="menu-item-desc">Wood-fire grilled, weekends only</div>
+            </div>
+            <div class="menu-item-price">R 55</div>
+          </div>
+        </div>
+
+        <!-- Sweet things -->
+        <div>
+          <div class="menu-cat-head">
+            <div class="menu-cat-row">
+              <h3 class="menu-cat-name">Sweet things</h3>
+              <span class="menu-cat-count">02 / 04</span>
+            </div>
+            <div class="menu-cat-sub">Cape comforts</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Milk tart slice</div>
+              <div class="menu-item-desc">Cinnamon-dusted, just like Ouma's</div>
+            </div>
+            <div class="menu-item-price">R 38</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Koeksister</div>
+              <div class="menu-item-desc">Plaited, syrup-drenched, ice-cold</div>
+            </div>
+            <div class="menu-item-price">R 22</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Buttermilk rusks</div>
+              <div class="menu-item-desc">By the bag — for dunking in coffee</div>
+            </div>
+            <div class="menu-item-price">R 85</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Brown butter cookie</div>
+              <div class="menu-item-desc">Dark muscovado, sea salt finish</div>
+            </div>
+            <div class="menu-item-price">R 28</div>
+          </div>
+        </div>
+
+        <!-- Pastries -->
+        <div>
+          <div class="menu-cat-head">
+            <div class="menu-cat-row">
+              <h3 class="menu-cat-name">Pastries</h3>
+              <span class="menu-cat-count">03 / 04</span>
+            </div>
+            <div class="menu-cat-sub">Laminated daily before sunrise</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Cardamom morning bun</div>
+              <div class="menu-item-desc">Croissant dough, citrus sugar</div>
+            </div>
+            <div class="menu-item-price">R 45</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Almond croissant</div>
+              <div class="menu-item-desc">Twice-baked, frangipane filled</div>
+            </div>
+            <div class="menu-item-price">R 48</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Pain au chocolat</div>
+              <div class="menu-item-desc">Two batons of 70% Madagascan</div>
+            </div>
+            <div class="menu-item-price">R 42</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Spinach &amp; feta roll</div>
+              <div class="menu-item-desc">Karoo feta, wilted spinach</div>
+            </div>
+            <div class="menu-item-price">R 52</div>
+          </div>
+        </div>
+
+        <!-- Cakes -->
+        <div>
+          <div class="menu-cat-head">
+            <div class="menu-cat-row">
+              <h3 class="menu-cat-name">Cakes</h3>
+              <span class="menu-cat-count">04 / 04</span>
+            </div>
+            <div class="menu-cat-sub">Whole — order 24 hrs ahead</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Classic carrot</div>
+              <div class="menu-item-desc">Walnut, cream-cheese frosting</div>
+            </div>
+            <div class="menu-item-price">R 380</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Malva pudding</div>
+              <div class="menu-item-desc">Apricot, served with custard</div>
+            </div>
+            <div class="menu-item-price">R 320</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Chocolate fudge</div>
+              <div class="menu-item-desc">Three layers, dark ganache</div>
+            </div>
+            <div class="menu-item-price">R 410</div>
+          </div>
+          <div class="menu-item">
+            <div>
+              <div class="menu-item-name">Lemon polenta</div>
+              <div class="menu-item-desc">Gluten-free, citrus syrup</div>
+            </div>
+            <div class="menu-item-price">R 360</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-footnote">
+        <svg viewBox="0 0 100 200" width="36" height="72">
+          <line x1="50" y1="10" x2="50" y2="180" stroke="#7a4a23" stroke-width="2" />
+          <ellipse cx="40" cy="30" rx="4" ry="9" fill="#7a4a23" transform="rotate(-25 40 30)" />
+          <ellipse cx="60" cy="35" rx="4" ry="9" fill="#7a4a23" transform="rotate(25 60 35)" />
+          <ellipse cx="40" cy="55" rx="4" ry="9" fill="#7a4a23" transform="rotate(-25 40 55)" />
+          <ellipse cx="60" cy="60" rx="4" ry="9" fill="#7a4a23" transform="rotate(25 60 60)" />
+          <ellipse cx="40" cy="80" rx="4" ry="9" fill="#7a4a23" transform="rotate(-25 40 80)" />
+          <ellipse cx="60" cy="85" rx="4" ry="9" fill="#7a4a23" transform="rotate(25 60 85)" />
+          <ellipse cx="40" cy="105" rx="4" ry="9" fill="#7a4a23" transform="rotate(-25 40 105)" />
+          <ellipse cx="60" cy="110" rx="4" ry="9" fill="#7a4a23" transform="rotate(25 60 110)" />
+          <ellipse cx="40" cy="130" rx="4" ry="9" fill="#7a4a23" transform="rotate(-25 40 130)" />
+          <ellipse cx="60" cy="135" rx="4" ry="9" fill="#7a4a23" transform="rotate(25 60 135)" />
+          <ellipse cx="50" cy="15" rx="3" ry="8" fill="#7a4a23" />
+        </svg>
+        <div class="menu-footnote-text">
+          <strong>Whole cakes &amp; catering:</strong> we ask for at least 24 hours' notice. Phone the shop or message us on Instagram, and we'll write your order on the chalkboard with a piece of yellow chalk.
+        </div>
+        <a href="#section-04" class="btn btn-dark">Place an order</a>
+      </div>
+    </section>
+
+    <!-- 03 STORY -->
+    <section id="section-03">
+      <div class="eyebrow"><span class="num">03</span><span>Our story</span></div>
+
+      <h2 class="story-headline">"We just wanted a <em>good loaf</em> on the corner."</h2>
+
+      <div class="story-grid">
+        <div>
+          <div class="eyebrow"><span>Chapter one</span></div>
+          <p>Cape Crumbs began in 2014, in a tiny rented kitchen behind a laundromat on Albert Road. Lerato had been baking out of her flat for years — a side hustle for friends and the occasional wedding — and Pieter had finally given up his desk job to learn to laminate dough properly.</p>
+          <p>They started with one deck oven, three breads, and a recipe for buttermilk rusks that Lerato's grandmother had been making since 1962. The neighbours showed up. They came back the next day.</p>
+        </div>
+
+        <div>
+          <div class="story-img">
+            <svg viewBox="0 0 400 320" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="sf-sky" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#f3d99d" />
+                  <stop offset="100%" stop-color="#e8b87a" />
+                </linearGradient>
+                <linearGradient id="sf-wall" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#8a4a23" />
+                  <stop offset="100%" stop-color="#6a3416" />
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="400" height="100" fill="url(#sf-sky)" />
+              <rect x="0" y="100" width="400" height="180" fill="url(#sf-wall)" />
+              <rect x="0" y="280" width="400" height="40" fill="#3d2818" />
+              <rect x="40" y="100" width="20" height="40" fill="#c8852a" />
+              <rect x="80" y="100" width="20" height="40" fill="#f5ecd9" />
+              <rect x="120" y="100" width="20" height="40" fill="#c8852a" />
+              <rect x="160" y="100" width="20" height="40" fill="#f5ecd9" />
+              <rect x="200" y="100" width="20" height="40" fill="#c8852a" />
+              <rect x="240" y="100" width="20" height="40" fill="#f5ecd9" />
+              <rect x="280" y="100" width="20" height="40" fill="#c8852a" />
+              <rect x="320" y="100" width="20" height="40" fill="#f5ecd9" />
+              <path d="M 40 140 L 60 155 L 80 140 L 100 155 L 120 140 L 140 155 L 160 140 L 180 155 L 200 140 L 220 155 L 240 140 L 260 155 L 280 140 L 300 155 L 320 140 L 340 155 L 360 140"
+                    stroke="#3a2010" stroke-width="2" fill="none" />
+              <rect x="100" y="155" width="200" height="40" fill="#2a1a0d" />
+              <text x="200" y="183" fill="#f5ecd9" font-family="Playfair Display, serif" font-size="20" text-anchor="middle" font-weight="700" font-style="italic">Cape Crumbs</text>
+              <rect x="80" y="200" width="240" height="80" fill="#f5ecd9" />
+              <rect x="80" y="200" width="240" height="80" fill="none" stroke="#2a1a0d" stroke-width="3" />
+              <line x1="200" y1="200" x2="200" y2="280" stroke="#2a1a0d" stroke-width="2" />
+              <ellipse cx="120" cy="245" rx="20" ry="12" fill="#8a4a18" />
+              <ellipse cx="160" cy="245" rx="18" ry="10" fill="#a35828" />
+              <ellipse cx="240" cy="245" rx="22" ry="13" fill="#7a3e10" />
+              <ellipse cx="285" cy="245" rx="16" ry="9" fill="#9a5220" />
+              <rect x="80" y="200" width="240" height="80" fill="rgba(255,200,120,0.18)" />
+              <rect x="180" y="160" width="40" height="50" fill="#2a1a0d" opacity="0.4" />
+            </svg>
+          </div>
+          <div class="eyebrow"><span>Chapter two</span></div>
+          <p>Twelve years later, the laundromat is gone and the bakery has its own front door. Same deck oven though — and the rusk recipe hasn't changed a comma.</p>
+        </div>
+
+        <div>
+          <div class="story-img">
+            <svg viewBox="0 0 400 220" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="hk-bg" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#f0d9a8" />
+                  <stop offset="100%" stop-color="#d4a87a" />
+                </linearGradient>
+              </defs>
+              <rect width="400" height="220" fill="url(#hk-bg)" />
+              <rect x="0" y="140" width="400" height="80" fill="#6a3416" />
+              <line x1="0" y1="155" x2="400" y2="155" stroke="#4a2410" stroke-width="1" opacity="0.5" />
+              <line x1="0" y1="180" x2="400" y2="180" stroke="#4a2410" stroke-width="1" opacity="0.5" />
+              <ellipse cx="200" cy="155" rx="80" ry="22" fill="#f5e8c8" />
+              <ellipse cx="200" cy="150" rx="80" ry="22" fill="#fff5dd" />
+              <path d="M 100 130 Q 105 100, 130 105 Q 155 110, 165 130 Q 170 150, 155 155 L 110 155 Q 95 150, 100 130 Z" fill="#d4a075" />
+              <path d="M 300 130 Q 295 100, 270 105 Q 245 110, 235 130 Q 230 150, 245 155 L 290 155 Q 305 150, 300 130 Z" fill="#d4a075" />
+              <circle cx="180" cy="70" r="3" fill="rgba(255,250,235,0.7)" />
+              <circle cx="210" cy="78" r="4" fill="rgba(255,250,235,0.7)" />
+              <circle cx="195" cy="86" r="3" fill="rgba(255,250,235,0.7)" />
+              <circle cx="225" cy="70" r="4" fill="rgba(255,250,235,0.7)" />
+              <circle cx="175" cy="78" r="3" fill="rgba(255,250,235,0.7)" />
+              <circle cx="220" cy="86" r="4" fill="rgba(255,250,235,0.7)" />
+            </svg>
+          </div>
+          <div class="pull-quote">
+            <div class="pull-quote-text">"Best koeksister south of the equator."</div>
+            <div class="pull-quote-attr">— Sipho M., regular every Saturday</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="signature">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="30" fill="#efe1c4" stroke="#7a4a23" stroke-width="1.5" />
+          <text x="32" y="40" text-anchor="middle" fill="#7a4a23" font-family="Playfair Display, serif" font-style="italic" font-size="22" font-weight="700">L&amp;P</text>
+        </svg>
+        <div>
+          <div class="signature-name">Lerato &amp; Pieter</div>
+          <div class="signature-role">Owners &amp; head bakers</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 VISIT -->
+    <section id="section-04">
+      <div class="eyebrow amber"><span class="num">04</span><span>Visit us</span></div>
+
+      <h2 class="visit-headline">Find us on the <em>corner.</em></h2>
+
+      <div class="visit-grid">
+        <div class="visit-details">
+          <div class="visit-row">
+            <div class="visit-label">Address</div>
+            <div class="visit-value">
+              <div>187 Albert Road, Woodstock</div>
+              <div>Cape Town, 7925</div>
+            </div>
+          </div>
+          <div class="visit-row">
+            <div class="visit-label">Telephone</div>
+            <div class="visit-value accent">
+              <div>+27 21 447 8821</div>
+            </div>
+          </div>
+          <div class="visit-row">
+            <div class="visit-label">Hours</div>
+            <div class="visit-value">
+              <div>Tuesday – Friday  ·  6:30 am – 5:00 pm</div>
+              <div>Saturday – Sunday  ·  7:00 am – 2:00 pm</div>
+              <div>Monday  ·  closed (we rest, you rest)</div>
+            </div>
+          </div>
+          <div class="visit-row">
+            <div class="visit-label">Find us online</div>
+            <div class="visit-value">
+              <div>@capecrumbs · Instagram</div>
+              <div>hello@capecrumbs.co.za</div>
+            </div>
+          </div>
+
+          <div class="visit-actions">
+            <a href="tel:+27214478821" class="btn btn-amber">Call the shop</a>
+            <a href="https://maps.google.com" class="btn btn-ghost">Get directions</a>
+          </div>
+        </div>
+
+        <div class="visit-map">
+          <svg viewBox="0 0 400 400" width="100%" height="100%">
+            <rect x="0" y="0" width="400" height="400" fill="#efe1c4" />
+            <rect x="0" y="180" width="400" height="40" fill="#f5ecd9" />
+            <rect x="180" y="0" width="40" height="400" fill="#f5ecd9" />
+            <rect x="0" y="80" width="400" height="20" fill="#f5ecd9" opacity="0.6" />
+            <rect x="0" y="300" width="400" height="20" fill="#f5ecd9" opacity="0.6" />
+            <rect x="80" y="0" width="20" height="400" fill="#f5ecd9" opacity="0.6" />
+            <rect x="300" y="0" width="20" height="400" fill="#f5ecd9" opacity="0.6" />
+
+            <text x="20" y="205" font-family="Inter, sans-serif" font-size="9" fill="#7a4a23" letter-spacing="2">ALBERT RD</text>
+            <text x="190" y="20" font-family="Inter, sans-serif" font-size="9" fill="#7a4a23" letter-spacing="2" transform="rotate(90 195 20)">SIR LOWRY RD</text>
+
+            <rect x="20" y="20" width="50" height="50" fill="#e0c694" opacity="0.6" />
+            <rect x="110" y="20" width="60" height="50" fill="#e0c694" opacity="0.6" />
+            <rect x="230" y="20" width="60" height="50" fill="#e0c694" opacity="0.6" />
+            <rect x="330" y="20" width="50" height="50" fill="#e0c694" opacity="0.6" />
+            <rect x="20" y="230" width="60" height="60" fill="#e0c694" opacity="0.6" />
+            <rect x="110" y="230" width="60" height="60" fill="#e0c694" opacity="0.6" />
+            <rect x="230" y="230" width="60" height="60" fill="#e0c694" opacity="0.6" />
+            <rect x="330" y="230" width="50" height="60" fill="#e0c694" opacity="0.6" />
+            <rect x="20" y="110" width="50" height="60" fill="#e0c694" opacity="0.6" />
+            <rect x="230" y="110" width="60" height="60" fill="#e0c694" opacity="0.6" />
+            <rect x="330" y="110" width="50" height="60" fill="#e0c694" opacity="0.6" />
+
+            <g transform="translate(140 140)">
+              <circle r="40" fill="rgba(122, 74, 35, 0.15)" />
+              <circle r="28" fill="rgba(122, 74, 35, 0.25)" />
+              <circle r="14" fill="#7a4a23" stroke="#f5ecd9" stroke-width="3" />
+              <text y="3" text-anchor="middle" fill="#f5ecd9" font-family="Playfair Display, serif" font-size="10" font-style="italic" font-weight="700">CC</text>
+            </g>
+
+            <line x1="160" y1="140" x2="240" y2="100" stroke="#7a4a23" stroke-width="1" />
+            <text x="244" y="98" font-family="Playfair Display, serif" font-style="italic" font-size="14" fill="#2a1a0d">We're here.</text>
+            <text x="244" y="114" font-family="Inter, sans-serif" font-size="9" letter-spacing="1.5" fill="#8a7558">CORNER OF ALBERT</text>
+
+            <g transform="translate(350 350)">
+              <circle r="18" fill="none" stroke="#7a4a23" stroke-width="1" />
+              <text y="-8" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#7a4a23" font-weight="600">N</text>
+              <line x1="0" y1="-12" x2="0" y2="-2" stroke="#7a4a23" stroke-width="1.5" />
+            </g>
+
+            <text x="320" y="100" font-family="Playfair Display, serif" font-style="italic" font-size="11" fill="#a09078" opacity="0.7">Table Mtn ↗</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="visit-footer">
+        <span>© Cape Crumbs Bakery · 2014–2026</span>
+        <span>Baked with butter &amp; care in Woodstock</span>
+        <span>@capecrumbs</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  // Mobile menu toggle
+  (function() {
+    var btn = document.getElementById('topbar-toggle');
+    var menu = document.getElementById('topbar-menu');
+    if (!btn || !menu) return;
+    btn.addEventListener('click', function() {
+      var isOpen = menu.classList.toggle('open');
+      btn.textContent = isOpen ? 'CLOSE' : 'MENU';
+    });
+    menu.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        menu.classList.remove('open');
+        btn.textContent = 'MENU';
+      });
+    });
+  })();
+
+  // Scrollspy: highlight sidebar nav based on visible section
+  (function() {
+    var links = document.querySelectorAll('.sidebar-nav a');
+    if (!links.length) return;
+    var sections = ['section-01', 'section-02', 'section-03', 'section-04']
+      .map(function(id) { return document.getElementById(id); })
+      .filter(Boolean);
+
+    function setActive(id) {
+      links.forEach(function(a) {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+      });
+    }
+
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+
+    sections.forEach(function(s) { observer.observe(s); });
+  })();
+</script>
+
+</body>
+</html>
